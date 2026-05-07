@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>East Africa Quiz | Test Your Knowledge</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1e8449;
+            --primary-dark: #145a32;
+            --primary-light: #a9dfbf;
+            --accent: #f39c12;
+            --accent-dark: #e67e22;
+            --bg: #f0f4f0;
+            --card-bg: #ffffff;
+            --text: #2c3e2f;
+            --text-light: #5a6e5d;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.05);
+            --success: #27ae60;
+            --error: #e74c3c;
+            --info: #3498db;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Main Container */
+        .quiz-container {
+            max-width: 750px;
+            width: 100%;
+            background: var(--card-bg);
+            border-radius: 32px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        /* Header Section */
+        .quiz-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            padding: 30px 30px 25px;
+            text-align: center;
+            color: white;
+        }
+
+        .quiz-header h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .quiz-header h1 i {
+            font-size: 2rem;
+            filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.2));
+        }
+
+        .quiz-header p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            margin-top: 8px;
+        }
+
+        .quiz-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 100px;
+            padding: 10px 20px;
+            backdrop-filter: blur(4px);
+        }
+
+        .question-counter {
+            font-weight: 600;
+            font-size: 0.9rem;
+            background: rgba(0,0,0,0.2);
+            padding: 4px 12px;
+            border-radius: 50px;
+        }
+
+        .score-badge {
+            font-weight: 700;
+            font-size: 1rem;
+            background: var(--accent);
+            padding: 4px 14px;
+            border-radius: 50px;
+            color: #2c3e2f;
+        }
+
+        /* Progress Bar */
+        .progress-bar-container {
+            background: rgba(255,255,255,0.25);
+            height: 6px;
+            border-radius: 3px;
+            margin-top: 18px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: var(--accent);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 3px;
+        }
+
+        /* Questions Area */
+        .quiz-body {
+            padding: 30px 30px 25px;
+        }
+
+        .question-text {
+            font-size: 1.45rem;
+            font-weight: 600;
+            color: var(--text);
+            line-height: 1.4;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--primary-light);
+        }
+
+        /* Options Styling */
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .option {
+            background: var(--bg);
+            border: 2px solid #e0e8e0;
+            border-radius: 16px;
+            padding: 14px 18px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .option:hover {
+            background: #e8f0e8;
+            border-color: var(--primary-light);
+            transform: translateX(4px);
+        }
+
+        .option.selected {
+            background: var(--primary-light);
+            border-color: var(--primary);
+            color: var(--primary-dark);
+        }
+
+        .option-letter {
+            width: 32px;
+            height: 32px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .option.selected .option-letter {
+            background: var(--primary);
+            color: white;
+        }
+
+        .option-text {
+            flex: 1;
+            font-size: 0.95rem;
+        }
+
+        /* Navigation Buttons */
+        .quiz-actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #ecf0ec;
+            color: var(--text);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-secondary {
+            background: #e2e8e2;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #d0dcd0;
+        }
+
+        .btn-accent {
+            background: var(--accent);
+            color: #2c3e2f;
+        }
+
+        .btn-accent:hover {
+            background: var(--accent-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Results Section */
+        .results-container {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .score-circle {
+            width: 160px;
+            height: 160px;
+            margin: 20px auto;
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            box-shadow: var(--shadow);
+        }
+
+        .score-number {
+            font-size: 3.2rem;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .score-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .result-message {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin: 20px 0;
+            color: var(--text);
+        }
+
+        .result-feedback {
+            background: var(--bg);
+            border-radius: 20px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .result-feedback h4 {
+            color: var(--primary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .answer-review {
+            margin-top: 15px;
+        }
+
+        .review-item {
+            padding: 10px 0;
+            border-bottom: 1px solid #ddd;
+            font-size: 0.85rem;
+        }
+
+        .review-item.correct {
+            color: var(--success);
+        }
+
+        .review-item.wrong {
+            color: var(--error);
+        }
+
+        .restart-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.2s;
+        }
+
+        .restart-btn:hover {
+            background: var(--primary-dark);
+            transform: scale(1.02);
+        }
+
+        /* Footer */
+        .quiz-footer {
+            background: #f9fbf9;
+            padding: 16px 30px;
+            text-align: center;
+            border-top: 1px solid #e0e8e0;
+            font-size: 0.75rem;
+            color: var(--text-light);
+        }
+
+        /* Responsive */
+        @media (max-width: 550px) {
+            .quiz-header {
+                padding: 20px 20px 18px;
+            }
+            .quiz-header h1 {
+                font-size: 1.4rem;
+            }
+            .quiz-body {
+                padding: 20px;
+            }
+            .question-text {
+                font-size: 1.2rem;
+            }
+            .option {
+                padding: 10px 14px;
+            }
+            .btn {
+                padding: 10px 18px;
+                font-size: 0.8rem;
+            }
+            .score-circle {
+                width: 120px;
+                height: 120px;
+            }
+            .score-number {
+                font-size: 2.5rem;
+            }
+        }
+
+        /* Animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container" id="quizApp">
+        <!-- Header Section -->
+        <div class="quiz-header">
+            <h1>
+                <i class="fas fa-map-marked-alt"></i>
+                East Africa Quiz
+            </h1>
+            <p>Test your knowledge about the beautiful East African region</p>
+            <div class="quiz-stats">
+                <span class="question-counter" id="questionCounter">Question 1 of 5</span>
+                <span class="score-badge" id="liveScore">⭐ Score: 0</span>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <!-- Dynamic Content Area -->
+        <div id="quizContent"></div>
+
+        <!-- Footer -->
+        <div class="quiz-footer">
+            <i class="fas fa-graduation-cap"></i> East African Community | Learn & Explore
+        </div>
+    </div>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        // ============ QUIZ DATA ============
+        const quizQuestions = [
+            {
+                id: 1,
+                text: "Which of the following is the tallest mountain in Africa and is located in East Africa?",
+                options: ["Mount Kenya", "Mount Kilimanjaro", "Mount Meru", "Rwenzori Mountains"],
+                correct: 1, // index 1 (Mount Kilimanjaro)
+                explanation: "Mount Kilimanjaro (5,895m) in Tanzania is Africa's highest peak, followed by Mount Kenya (5,199m)."
+            },
+            {
+                id: 2,
+                text: "The 'Big Five' game animals are famously found in East African savannas. Which of these is NOT one of the Big Five?",
+                options: ["Lion", "Leopard", "Giraffe", "Elephant"],
+                correct: 2, // Giraffe is not in the traditional Big Five (Lion, Leopard, Elephant, Rhino, Buffalo)
+                explanation: "The Big Five are Lion, Leopard, Elephant, Rhino, and Cape Buffalo. Giraffes are majestic but not part of the Big Five."
+            },
+            {
+                id: 3,
+                text: "The Serengeti ecosystem, famous for the Great Migration, spans across which two East African countries?",
+                options: ["Kenya and Uganda", "Tanzania and Kenya", "Rwanda and Burundi", "Tanzania and Mozambique"],
+                correct: 1, // Tanzania and Kenya
+                explanation: "The Serengeti stretches from northern Tanzania into southwestern Kenya (Maasai Mara), hosting the annual wildebeest migration."
+            },
+            {
+                id: 4,
+                text: "Lake Victoria, the largest lake in Africa by面積 (area), is shared by three East African countries. Which one is NOT a bordering country?",
+                options: ["Uganda", "Tanzania", "Kenya", "Rwanda"],
+                correct: 3, // Rwanda does not border Lake Victoria
+                explanation: "Lake Victoria borders Uganda, Tanzania, and Kenya. Rwanda is landlocked but further west, not touching the lake."
+            },
+            {
+                id: 5,
+                text: "The Swahili language, widely spoken in East Africa, has its roots influenced by Bantu and which other language due to historical trade?",
+                options: ["Portuguese", "English", "Arabic", "German"],
+                correct: 2, // Arabic
+                explanation: "Swahili (Kiswahili) developed through centuries of trade between Bantu-speaking communities and Arab traders along the coast."
+            }
+        ];
+
+        // Quiz State
+        let currentQuestionIndex = 0;
+        let userAnswers = new Array(quizQuestions.length).fill(null); // stores selected option index (0-3) or null
+        let quizCompleted = false;
+        let totalQuestions = quizQuestions.length;
+
+        // DOM Elements
+        const quizContent = document.getElementById('quizContent');
+        const questionCounterSpan = document.getElementById('questionCounter');
+        const liveScoreSpan = document.getElementById('liveScore');
+        const progressFill = document.getElementById('progressFill');
+
+        // Helper: Calculate current score (number of correct answers)
+        function calculateScore() {
+            let score = 0;
+            for (let i = 0; i < quizQuestions.length; i++) {
+                if (userAnswers[i] !== null && userAnswers[i] === quizQuestions[i].correct) {
+                    score++;
+                }
+            }
+            return score;
+        }
+
+        // Update live score display and progress
+        function updateStats() {
+            const currentScore = calculateScore();
+            liveScoreSpan.innerHTML = `⭐ Score: ${currentScore}`;
+            
+            // Update progress bar based on answered questions
+            const answeredCount = userAnswers.filter(a => a !== null).length;
+            const progressPercent = (answeredCount / totalQuestions) * 100;
+            progressFill.style.width = `${progressPercent}%`;
+            
+            // Update question counter
+            if (!quizCompleted) {
+                questionCounterSpan.innerText = `Question ${currentQuestionIndex + 1} of ${totalQuestions}`;
+            } else {
+                questionCounterSpan.innerText = `Quiz Complete`;
+            }
+        }
+
+        // Render current question
+        function renderQuestion() {
+            if (quizCompleted) {
+                renderResults();
+                return;
+            }
+
+            const question = quizQuestions[currentQuestionIndex];
+            const selectedOpt = userAnswers[currentQuestionIndex];
+            
+            const optionsHtml = question.options.map((opt, idx) => {
+                const isSelected = (selectedOpt === idx);
+                const letter = String.fromCharCode(65 + idx); // A, B, C, D
+                return `
+                    <div class="option ${isSelected ? 'selected' : ''}" data-opt-index="${idx}">
+                        <div class="option-letter">${letter}</div>
+                        <div class="option-text">${escapeHtml(opt)}</div>
+                    </div>
+                `;
+            }).join('');
+
+            const html = `
+                <div class="quiz-body fade-in">
+                    <div class="question-text">
+                        <i class="fas fa-question-circle" style="color: var(--primary); margin-right: 10px;"></i>
+                        ${escapeHtml(question.text)}
+                    </div>
+                    <div class="options-list" id="optionsContainer">
+                        ${optionsHtml}
+                    </div>
+                    <div class="quiz-actions">
+                        <button class="btn btn-secondary" id="prevBtn" ${currentQuestionIndex === 0 ? 'disabled' : ''}>
+                            <i class="fas fa-arrow-left"></i> Previous
+                        </button>
+                        <button class="btn btn-primary" id="nextBtn">
+                            ${currentQuestionIndex === totalQuestions - 1 ? 'Finish Quiz' : 'Next <i class="fas fa-arrow-right"></i>'}
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            quizContent.innerHTML = html;
+            
+            // Attach event listeners to options
+            const optionsDivs = document.querySelectorAll('.option');
+            optionsDivs.forEach(optDiv => {
+                optDiv.addEventListener('click', (e) => {
+                    // Prevent bubbling if clicking inside
+                    const optIndex = parseInt(optDiv.dataset.optIndex);
+                    selectOption(currentQuestionIndex, optIndex);
+                });
+            });
+            
+            // Attach button listeners
+            document.getElementById('prevBtn')?.addEventListener('click', goToPrevious);
+            document.getElementById('nextBtn')?.addEventListener('click', goToNext);
+        }
+        
+        // Select an option for a given question
+        function selectOption(qIndex, optIndex) {
+            if (quizCompleted) return;
+            userAnswers[qIndex] = optIndex;
+            updateStats();
+            // Rerender current question to show selected state
+            renderQuestion();
+        }
+        
+        // Navigation
+        function goToPrevious() {
+            if (quizCompleted) return;
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                renderQuestion();
+                updateStats();
+            }
+        }
+        
+        function goToNext() {
+            if (quizCompleted) return;
+            
+            // Check if current question has an answer
+            if (userAnswers[currentQuestionIndex] === null) {
+                showToast("Please select an answer before proceeding.", "warning");
+                return;
+            }
+            
+            if (currentQuestionIndex === totalQuestions - 1) {
+                // Finish quiz
+                completeQuiz();
+            } else {
+                currentQuestionIndex++;
+                renderQuestion();
+                updateStats();
+            }
+        }
+        
+        // Complete quiz and show results
+        function completeQuiz() {
+            // Final check: ensure all questions answered
+            const allAnswered = userAnswers.every(ans => ans !== null);
+            if (!allAnswered) {
+                showToast("Please answer all questions before finishing.", "warning");
+                return;
+            }
+            
+            quizCompleted = true;
+            const finalScore = calculateScore();
+            
+            // Store results for review
+            renderResults();
+            updateStats();
+        }
+        
+        // Render Results View with detailed feedback
+        function renderResults() {
+            const finalScore = calculateScore();
+            const percentage = (finalScore / totalQuestions) * 100;
+            
+            let feedbackMessage = "";
+            let feedbackEmoji = "";
+            
+            if (percentage === 100) {
+                feedbackMessage = "Perfect! You're an East Africa expert! 🌟";
+                feedbackEmoji = "🏆";
+            } else if (percentage >= 80) {
+                feedbackMessage = "Excellent! You know East Africa very well! 👏";
+                feedbackEmoji = "📚";
+            } else if (percentage >= 60) {
+                feedbackMessage = "Good job! You have solid knowledge of East Africa. 👍";
+                feedbackEmoji = "🌍";
+            } else if (percentage >= 40) {
+                feedbackMessage = "Not bad! Keep learning about this amazing region. 📖";
+                feedbackEmoji = "🌱";
+            } else {
+                feedbackMessage = "Keep exploring East Africa – every journey starts with curiosity! ✨";
+                feedbackEmoji = "🗺️";
+            }
+            
+            // Build answer review
+            let reviewHtml = '';
+            for (let i = 0; i < quizQuestions.length; i++) {
+                const q = quizQuestions[i];
+                const userChoice = userAnswers[i];
+                const isCorrect = (userChoice === q.correct);
+                const userAnswerText = userChoice !== null ? q.options[userChoice] : "Not answered";
+                const correctAnswerText = q.options[q.correct];
+                
+                reviewHtml += `
+                    <div class="review-item ${isCorrect ? 'correct' : 'wrong'}">
+                        <strong>Q${i+1}: ${escapeHtml(q.text)}</strong><br>
+                        <span>${isCorrect ? '✅' : '❌'} Your answer: ${escapeHtml(userAnswerText)}</span><br>
+                        <span style="font-size:0.8rem;">✔️ Correct: ${escapeHtml(correctAnswerText)}</span><br>
+                        <span style="font-size:0.75rem; color: #6c757d;"><i class="fas fa-info-circle"></i> ${escapeHtml(q.explanation)}</span>
+                    </div>
+                `;
+            }
+            
+            const resultsHtml = `
+                <div class="quiz-body fade-in">
+                    <div class="results-container">
+                        <div class="score-circle">
+                            <div class="score-number">${finalScore}/${totalQuestions}</div>
+                            <div class="score-label">Your Score</div>
+                        </div>
+                        <div class="result-message">
+                            ${feedbackEmoji} ${feedbackMessage}
+                        </div>
+                        <div class="result-feedback">
+                            <h4><i class="fas fa-clipboard-list"></i> Detailed Review</h4>
+                            <div class="answer-review">
+                                ${reviewHtml}
+                            </div>
+                        </div>
+                        <button class="restart-btn" id="restartQuizBtn">
+                            <i class="fas fa-sync-alt"></i> Take Quiz Again
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            quizContent.innerHTML = resultsHtml;
+            document.getElementById('restartQuizBtn')?.addEventListener('click', restartQuiz);
+            
+            // Update header stats for results view
+            questionCounterSpan.innerText = `Quiz Complete`;
+            const finalScoreObj = calculateScore();
+            liveScoreSpan.innerHTML = `⭐ Final: ${finalScoreObj}/${totalQuestions}`;
+            progressFill.style.width = `100%`;
+        }
+        
+        // Restart quiz
+        function restartQuiz() {
+            // Reset all state
+            currentQuestionIndex = 0;
+            userAnswers = new Array(quizQuestions.length).fill(null);
+            quizCompleted = false;
+            
+            // Update stats
+            updateStats();
+            // Render first question
+            renderQuestion();
+            
+            // Scroll smoothly to top
+            document.querySelector('.quiz-container')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        
+        // Simple Toast Notification (non-intrusive)
+        function showToast(message, type = "info") {
+            // Create toast element if not exists
+            let toast = document.getElementById('customToast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'customToast';
+                toast.style.position = 'fixed';
+                toast.style.bottom = '30px';
+                toast.style.left = '50%';
+                toast.style.transform = 'translateX(-50%)';
+                toast.style.backgroundColor = '#2c3e2f';
+                toast.style.color = 'white';
+                toast.style.padding = '12px 24px';
+                toast.style.borderRadius = '50px';
+                toast.style.fontSize = '0.9rem';
+                toast.style.fontWeight = '500';
+                toast.style.zIndex = '1000';
+                toast.style.boxShadow = '0 4px 15px rgba(0,0,0,0.2)';
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s';
+                document.body.appendChild(toast);
+            }
+            
+            if (type === 'warning') {
+                toast.style.backgroundColor = '#e67e22';
+            } else {
+                toast.style.backgroundColor = '#1e8449';
+            }
+            
+            toast.innerHTML = `<i class="fas fa-info-circle"></i> ${message}`;
+            toast.style.opacity = '1';
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+            }, 2500);
+        }
+        
+        // Helper escape HTML
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // Initialize quiz on page load
+        function initQuiz() {
+            updateStats();
+            renderQuestion();
+        }
+        
+        // Start the quiz
+        initQuiz();
+    </script>
+</body>
+</html>
